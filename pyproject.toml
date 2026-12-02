@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "claude-code-finops"
+version = "1.0.0"
+description = "Zero-dependency real-time USD budget capper, loop circuit breaker, and FinOps ledger for Claude Code."
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name = "Benni Alencar", email = "bennialencar@benni-os.net"}]
+
+[project.scripts]
+claude-finops = "claude_code_finops.cli:main"
