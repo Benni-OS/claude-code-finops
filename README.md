@@ -1,18 +1,56 @@
-# claude-code-finops
+<div align="center">
 
-**Zero-Dependency Real-Time USD Budget Capper, Runaway-Loop Circuit Breaker & SHA-256 FinOps Ledger for Claude Code.**
+<img src="assets/banner_header.png" width="100%"/>
 
-Stop surprise $500+ API bills from runaway agent loops and subagent explosions. `claude-code-finops` hooks directly into Claude Code's native `PreToolUse` and `PostToolUse` lifecycle events to enforce hard USD caps and identical-call loop limits on local CPU in under 1 millisecond.
+<br/>
 
-## Features
+[![Tests](https://img.shields.io/badge/Tests-3%20Passed-00C853?style=for-the-badge&logo=pytest&logoColor=white)](#-quickstart)
+[![Python](https://img.shields.io/badge/Python-3.10+-7000FF?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![Dependencies](https://img.shields.io/badge/Runtime%20Deps-Zero%20Stdlib-00D4FF?style=for-the-badge)](#-why-claude-code-finops)
+[![Hooks](https://img.shields.io/badge/Claude%20Code-PreToolUse%20%2F%20PostToolUse-10A37F?style=for-the-badge)](#-architecture)
+[![License: MIT](https://img.shields.io/badge/License-MIT-00C853?style=for-the-badge&logo=opensourceinitiative&logoColor=white)](LICENSE)
+[![Benni OS](https://img.shields.io/badge/Benni%20OS-benni--os.net-0D0D0D?style=for-the-badge)](https://benni-os.net)
 
-1. **Hard USD Session Caps:** Tracks cumulative token spend across `claude-opus-4`, `claude-sonnet-4`, and `claude-haiku-4` and blocks execution (`exit code 2`) the instant a session hits its dollar limit.
-2. **Runaway Loop Circuit Breaker:** Detects consecutive identical tool calls and halts infinite retry spirals before they burn context or API budget.
-3. **SHA-256 Chained Ledger:** Every tool call is hash-chained (`prev_sha256` -> `receipt_sha256`) in `.claude/finops/finops_ledger.jsonl` for zero-cost post-mortem audits.
+<br/>
 
-## Quickstart
+> **Zero-Dependency Real-Time USD Budget Capper, Runaway-Loop Circuit Breaker & SHA-256 FinOps Ledger for Anthropic Claude Code.**  
+> Sub-millisecond `PreToolUse` / `PostToolUse` enforcement stopping $500+ surprise API bills and infinite fix-fail retry spirals in pure Python 3.10+ stdlib.
+
+</div>
+
+---
+
+## ⚡ Why `claude-code-finops`?
+
+Prompt-based budget rules inside `CLAUDE.md` fail the moment an autonomous coding agent enters an infinite retry spiral. Every repeated `Bash` or `Edit` cycle re-sends the growing context window, turning a $2 task into a $500+ API bill overnight.
+
+**`claude-code-finops`** enforces deterministic economic boundaries directly inside Claude Code's native lifecycle hooks:
+
+- **Hard USD Session Caps (`--cap-usd`)** — Computes real-time token spend across `claude-opus-4`, `claude-sonnet-4`, and `claude-haiku-4` on `PostToolUse` and hard-blocks further tool calls (`exit code 2`) on `PreToolUse` once the ceiling is hit.
+- **Runaway Loop Circuit Breaker (`--max-repeats`)** — Hashes every tool invocation (`tool_name` + `tool_input`) and halts consecutive identical retry spirals before they burn budget.
+- **Immutable SHA-256 Chained Ledger** — Seals every tool event into an append-only `.claude/finops/finops_ledger.jsonl` chain (`GENESIS` -> `receipt_sha256`) for zero-cost post-mortem audits.
+
+---
+
+## 🏗️ Architecture
+
+```text
+  Anthropic Claude Code CLI / Subagents
+         │
+         ├──► PreToolUse Hook (stdin JSON) ──► Check cumulative USD & consecutive repeats
+         │                                     ├─► Within limits  ─► exit 0 (allow)
+         │                                     └─► Cap/Loop hit   ─► exit 2 (hard block)
+         │
+         └──► PostToolUse Hook (stdin JSON) ─► Compute model cost & append SHA-256 ledger
+```
+
+---
+
+## 🚀 Quickstart
 
 ```bash
+git clone https://github.com/Benni-OS/claude-code-finops.git
+cd claude-code-finops
 pip install -e .
 python -m unittest discover -s tests -p "test_*.py" -v
 ```
@@ -38,6 +76,14 @@ Add to `.claude/settings.json`:
 }
 ```
 
+Inspect live session spend at any time:
+
+```bash
+claude-finops status --session-id default
+```
+
+---
+
 ## Production Packs, B2B Hardening & Sponsor the Lab
 
 All core tooling in this repository remains **100% open source under the MIT License**. To fund ongoing GPU benchmarks and support teams running autonomous coding agents in production, we offer:
@@ -49,3 +95,12 @@ All core tooling in this repository remains **100% open source under the MIT Lic
 
 - **License:** [MIT License](LICENSE)
 - **Author:** Benni Alencar (`bennialencar@benni-os.net`)
+- **Architecture:** Benni Master OS v9.4 Tier-0 Governance Standard
+
+<div align="center">
+
+<img src="assets/banner_footer.png" width="100%"/>
+
+**claude-code-finops** — *Zero-Dependency USD Budget Capper & Loop Circuit Breaker for Claude Code* • [benni-os.net](https://benni-os.net) • `MIT License`
+
+</div>
